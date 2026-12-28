@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>מערכת המלצות לחלפים</title>
+<meta name="claude:search" content="הדגמה חיה של מערכת המלצות לחלקי חילוף למכשירי חשמל, גרסה שנייה ונקייה יותר. מחפשים מוצר לפי מספר חלק או שם, מקבלים עשרה חלפים מדורגים, ועוברים בין שני מודלים כדי לראות איך הדירוג משתנה. כוללת דוגמאות שבהן המודל מצליח ונכשל, ועמוד שמסביר איך הוא עובד. עמוד בעברית, כחול ולבן.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Hebrew:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101218);--ink:light-dark(#14161c,#eceef4);--mut:light-dark(#5a5f6e,#a3a9ba);--line:light-dark(#dfe2ea,#2b2f3b);--soft:light-dark(#f3f4f8,#1a1d26);--blue:#1b3fd6;--link:light-dark(#1b3fd6,#9db2ff);--bad:light-dark(#b9231b,#ff9187)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans Hebrew","Segoe UI",Arial,sans-serif;overflow-x:clip}
+h1,h2,h3,p,dl,dd,ol,ul{margin:0;padding:0}
+h1{font-size:clamp(32px,4.4vw,52px);line-height:1.08;font-weight:700}
+h2{font-size:22px;line-height:1.25;font-weight:700}
+h3{font-size:17px;line-height:1.35;font-weight:700}
+a{color:var(--link)}
+button,input{font:inherit;color:inherit}
+button,summary{cursor:pointer}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;flex:none}
+:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+.w{max-width:1240px;margin-inline:auto;padding-inline:max(16px,3vw)}
+.en{direction:ltr;text-align:end}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.mut{color:var(--mut)}.bad{color:var(--bad)}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 16px;border:0;border-radius:6px;background:var(--soft);font-weight:500;text-decoration:none;color:var(--ink)}
+.btn:hover{background:var(--line)}
+
+header{background:var(--blue);color:#fff}
+header :focus-visible{outline-color:#fff}
+.top{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px 28px;padding-block:12px}
+.top a{color:#fff;text-decoration:none;min-height:44px;display:flex;align-items:center}
+.top a:hover{text-decoration:underline}
+.top a:first-child{font-weight:700;font-size:18px}
+.hero{padding-block:16px clamp(28px,3vw,40px)}
+.hero p{margin-block:10px 20px;font-size:18px}
+.ask{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px}
+.ask .btn{background:#ffffff26;color:#fff;padding-inline:22px}.ask .btn:hover{background:#ffffff40}
+.find{position:relative;color:var(--ink)}
+.find>svg{position:absolute;inset-inline-start:14px;top:0;bottom:0;margin-block:auto;color:#5a5f6e;pointer-events:none}
+#q{width:100%;height:44px;border:0;border-radius:6px;background:#fff;color:#14161c;padding-inline:44px 14px;text-align:right}
+.nw{white-space:nowrap}
+#q::placeholder{color:#5a5f6e;opacity:1}
+.hero #q{height:60px;font-size:19px}
+#sug{position:absolute;inset-inline:0;top:calc(100% + 6px);z-index:9;background:var(--bg);border-radius:6px;max-height:min(460px,60vh);overflow:auto;scrollbar-width:thin;box-shadow:0 12px 32px #0005;padding-block:6px}
+#sug [role=option]{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:14px;align-items:center;padding:7px 14px;font-size:15px;line-height:1.35;cursor:pointer}
+#sug [role=option]:hover,#sug [aria-selected=true]{background:var(--soft)}
+#sug p{padding:8px 14px;font-size:15px}
+
+.im{display:grid;place-items:center;aspect-ratio:1;width:100%;background:#fff;color:#5a5f6e;border-radius:6px;overflow:hidden;font-size:13px;line-height:1.2;text-align:center}
+.im.no{background:var(--soft);color:var(--mut)}
+.im img{width:100%;height:100%;object-fit:contain}
+.im i{width:100%;height:100%;background-repeat:no-repeat}
+
+#v-home section{padding-block:28px 0}#v-home section:last-child{padding-bottom:56px}
+.tiles{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:20px;margin-top:14px}
+.tiles a{color:inherit;text-decoration:none;line-height:1.3;font-size:15px}
+.tiles .im{margin-bottom:10px;padding:6px}
+.tiles b{display:block;font-weight:700}
+.tiles a:hover b{text-decoration:underline}
+
+#v-item{padding-block:28px 56px}
+.sum{display:grid;grid-template-columns:148px minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+.sum h1{font-size:18px;line-height:1.35;overflow-wrap:anywhere}
+.facts{display:flex;flex-wrap:wrap;gap:8px 28px;margin-top:12px;font-size:15px}
+.facts dt{color:var(--mut)}
+.sum h2{margin-bottom:6px}
+.sum p+p{margin-top:8px}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;margin-block:32px 6px}
+.bar h2{margin-inline-end:auto}
+.seg{display:flex;background:var(--soft);border-radius:6px;padding:4px}
+.seg button{border:0;background:none;border-radius:4px;min-height:44px;padding:4px 16px;font-weight:500}
+.seg [aria-pressed=true]{background:var(--blue);color:#fff}
+.set{position:relative}.set summary{list-style:none}.set summary::-webkit-details-marker,.r summary::-webkit-details-marker{display:none}
+.set div{position:absolute;inset-inline-end:0;top:calc(100% + 6px);z-index:8;width:min(300px,86vw);background:var(--bg);border-radius:6px;box-shadow:0 12px 32px #0005;padding:14px 18px 18px}
+.set label{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;min-height:44px}
+.set output{margin-inline-start:auto;font-weight:700}
+input[type=range]{width:100%;accent-color:var(--link);height:28px;margin:0}input[type=checkbox]{width:20px;height:20px;margin:0;accent-color:var(--link)}
+.off{visibility:hidden}
+
+.g{display:grid;grid-template-columns:34px 68px minmax(0,1fr) 92px 132px 104px 88px 20px;gap:16px;align-items:center}
+.hd{color:var(--mut);font-size:14px;line-height:1.3;padding-block:8px;align-items:end}
+.tip{position:relative;display:inline-flex;gap:5px;align-items:center;cursor:help}
+.tip svg{width:16px;height:16px}
+.tip span{position:absolute;inset-inline-end:0;top:calc(100% + 6px);z-index:7;width:250px;padding:10px 12px;border-radius:6px;background:var(--ink);color:var(--bg);visibility:hidden}
+.tip:hover span,.tip:focus span{visibility:visible}
+.r{border-top:1px solid var(--line)}
+.r summary{list-style:none;padding-block:10px}
+.r summary:hover{background:var(--soft)}
+.r summary>svg{color:var(--mut)}
+.r[open] summary>svg{rotate:180deg}
+.rk{font-size:22px;font-weight:700}
+.t{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;font-weight:500;line-height:1.35}
+.r[open] .t{display:block}
+.why{font-size:14.5px;color:var(--mut);margin-top:2px}
+.cs{display:contents}
+.num{font-variant-numeric:tabular-nums}
+.more{padding:4px 0 22px;padding-inline-start:134px}
+.more dl{display:flex;flex-wrap:wrap;gap:12px 32px}
+.more dt{font-size:14px;color:var(--mut)}.more dd{font-size:18px;font-variant-numeric:tabular-nums}
+.more dl .res dd{font-weight:700}
+.more .acts{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;margin-top:16px}
+#gone h3{margin-block:32px 8px}
+.wait{padding-block:28px 56px}.wait i{display:block;height:88px;border-radius:6px;background:var(--soft);margin-top:12px}.wait i:first-of-type{height:148px;margin-bottom:36px}
+
+#v-about{padding-block:40px 64px}
+#v-about h1{font-size:clamp(30px,3.6vw,42px)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px 64px;margin-top:28px}
+.two h2{margin-top:28px}.two h2:first-child{margin-top:0}.two p{margin-top:6px}
+table{width:100%;border-collapse:collapse;margin-top:10px}
+th,td{text-align:start;font-weight:400;padding:12px 0;padding-inline-end:16px;border-top:1px solid var(--line);vertical-align:top}
+thead th{border:0;color:var(--mut);padding-block:4px;white-space:nowrap}
+td{font-size:20px;font-variant-numeric:tabular-nums;white-space:nowrap}
+td:last-child{font-weight:700}
+
+@media(max-width:1000px){
+  .tiles{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .sum{grid-template-columns:110px minmax(0,1fr)}.sum>:last-child{grid-column:1/-1}
+  .hd{display:none}
+  .g{grid-template-columns:28px 60px minmax(0,1fr) 20px;gap:4px 12px;align-items:start}
+  .r summary>svg{grid-area:1/4}
+  .r .cs{grid-column:3;display:flex;flex-wrap:wrap;gap:2px 18px;font-size:14.5px}.r .ok{display:none}
+  .lab{position:static;width:auto;height:auto;clip-path:none;white-space:normal}
+  .r .im{grid-row:1/3;grid-column:2}
+  .more{padding-inline-start:0}
+}
+@media(max-width:640px){
+  .top{grid-template-columns:minmax(0,1fr) auto}.top .slot{grid-column:1/-1;grid-row:2}
+  .home .top .slot{display:none}
+  .tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 16px}
+  .ask{grid-template-columns:minmax(0,1fr)}.ask .btn{justify-content:center}
+  .hero #q{font-size:17px}
+  #sug [role=option]{grid-template-columns:44px minmax(0,1fr)}#sug small{grid-column:2}
+  .sum{gap:16px;grid-template-columns:84px minmax(0,1fr)}.sum h1{font-size:17px}
+  .seg{width:100%}.seg button{flex:1;padding-inline:8px}
+  .two{grid-template-columns:minmax(0,1fr)}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body class="home">
+<svg hidden><defs>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.5"/></symbol>
+  <symbol id="i-set" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></symbol>
+</defs></svg>
+<header>
+  <nav class="w top"><a href="#home">המלצות לחלפים</a><div class="slot" id="slot"></div><a href="#about">איך המודל עובד</a></nav>
+  <div class="w hero" id="hero">
+    <h1>חיפוש חלף למכשיר חשמל</h1>
+    <p>בוחרים מוצר, והמודל מדרג עשרה חלפים לפי התאמה, אמינות וזמינות.</p>
+    <div class="ask"><div id="slot0"><div class="find" id="find" role="search"><svg aria-hidden="true"><use href="#i-search"/></svg>
+      <input id="q" type="text" dir="rtl" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="sug" aria-autocomplete="list" aria-label="חיפוש מוצר" placeholder="טוען את הקטלוג" disabled>
+      <div id="sug" role="listbox" aria-label="תוצאות" hidden></div></div></div>
+      <button class="btn" id="rnd" disabled>מוצר אקראי</button></div>
+  </div>
+</header>
+<main>
+  <div class="w" id="v-home">
+    <section><h2>דוגמאות שבהן המודל מצליח</h2><div class="tiles" id="good"></div></section>
+    <section><h2>דוגמאות שבהן המודל נכשל</h2><div class="tiles" id="weak"></div></section>
+  </div>
+  <div class="w wait" id="v-wait" hidden><p id="lt" role="status">טוען את הקטלוג</p><i></i><i></i><i></i><i></i></div>
+  <div class="w" id="v-item" hidden>
+    <div class="sum" id="sum"></div>
+    <div class="bar" id="bar"><h2 id="rt"></h2>
+      <details class="set" id="set"><summary class="btn"><svg aria-hidden="true"><use href="#i-set"/></svg>כוונון</summary><div>
+        <label>השפעת האמינות (λ)<output id="lo">4</output><input type="range" id="lam" min="0" max="16" value="4"></label>
+        <label><input type="checkbox" id="av" checked>הורדת חלפים לא פעילים</label>
+        <button class="btn" id="rs">איפוס הכוונון</button></div></details>
+      <div class="seg" id="mode" role="group" aria-label="מודל"><button data-m="D">מודל D: התאמה</button><button data-m="F">מודל F: גם אמינות וזמינות</button></div></div>
+    <div class="g hd" id="hd"><span></span><span></span><span>חלף</span><span id="oth"></span>
+      <span class="tip" tabindex="0">ביקורות בעייתיות<svg aria-hidden="true"><use href="#i-info"/></svg><span role="tooltip">ביקורות של 1 עד 3 כוכבים שמזכירות תקלה או אי-התאמה, מתוך כל הביקורות על החלף.</span></span>
+      <span class="tip" tabindex="0">זמינות<svg aria-hidden="true"><use href="#i-info"/></svg><span role="tooltip">אומדן: חלף בלי מחיר ובלי ביקורת ב-12 החודשים האחרונים נחשב לא פעיל.</span></span>
+      <span>מחיר</span><span></span></div>
+    <div id="recs"></div>
+    <section id="gone"></section>
+  </div>
+  <article class="w" id="v-about" hidden>
+    <h1>איך המודל עובד</h1>
+    <div class="two"><div>
+      <h2>התאמה</h2><p>מודל D מוצא 20 מועמדים לכל מוצר. חצי מהציון מגיע ממספרי חלק משותפים, רבע ממילים משותפות <span class="nw">(TF-IDF)</span> ורבע מדמיון במשמעות (Embeddings). כשאין למוצר מספר חלק, המילים והמשמעות מקבלות חצי כל אחת.</p>
+      <h2>אמינות</h2><p>מודל F מוריד את הציון של חלף שיש עליו הרבה ביקורות בעייתיות. הדירוג משתמש רק בביקורות שנכתבו עד סוף 2021, כדי שאפשר יהיה לבדוק אותו על ביקורות מאוחרות יותר.</p>
+      <h2>זמינות</h2><p>חלף לא פעיל מקבל 70% מהציון, וחלף שייצורו הופסק מקבל 30%. בנתונים אין מלאי או זמן אספקה, ולכן זה אומדן.</p>
+      <h2>מגבלות</h2><p>המודל תמיד מחזיר את המועמדים הטובים ביותר שמצא, גם כשאף אחד מהם לא מתאים. הוא לא מבחין בין מוצר לאביזר שלו, ולא מזהה מספרי חלק בלי ספרות, כמו <bdi>RPWFE</bdi>.</p>
+    </div><div>
+      <h2>מה השתנה בין מודל D למודל F</h2>
+      <table><thead><tr><th>מדד</th><th>מודל D</th><th>מודל F</th></tr></thead><tbody>
+        <tr><th>חלפים לא פעילים בהמלצות</th><td>41.2%</td><td>19.7%</td></tr>
+        <tr><th>ביקורות בעייתיות על החלפים שהומלצו, מ-2022 והלאה</th><td>10.7%</td><td>9.5%</td></tr>
+        <tr><th>מוצרים שקיבלו לפחות תחליף ידוע אחד בעשר ההמלצות (Hit@10)</th><td>89.3%</td><td>88.5%</td></tr>
+        <tr><th>המלצות שהן תחליף ידוע (P@10)</th><td>53.3%</td><td>51.5%</td></tr></tbody></table>
+      <p class="mut">תחליף ידוע הוא מוצר שחולק עם המוצר שחיפשו מספר חלק נדיר, כזה שמופיע ב-2 עד 50 מוצרים. גם הציון נשען על מספרי חלק, ולכן שני המדדים האחרונים נוחים למודל.</p>
+    </div></div>
+  </article>
+</main>
+<script>
+{
+const EX=[{"id": "B078G99FYD", "kind": "good", "name": "מכוון מדף עליון למדיח", "head": "חלף בעייתי יצא מהרשימה", "why": "כל עשר ההמלצות חולקות מספר חלק עם המוצר. במודל D הופיע במקום השלישי מכוון ש-37.9% מהביקורות עליו מתארות תקלה או אי-התאמה. ב-F הוא יצא, והממוצע בעשירייה ירד מ-11.8% ל-6.3%.", "im": "31vtZkkA6eL", "sp": ["B078G99FYD", "B07CTC362N", "B0B9JGPQJY", "B07C9R2MK7", "B07RQYPBVK", "B07W1895W8", "B0B47Z6LL7", "B082885GK5", "B089SHQNKS", "B07W6NN8Z6", "B015A9JEG6", "B07SQPCTV7", "B07PM26JJB", "B07PNBKZXF", "B07Q81D31N", "B08RNF1DTB", "B07VS1B1F4", "B07M59Y3DR", "B079ZBMPGS", "B07XJF8FYC", "B07B5YTQ31"]}, {"id": "B07BVB3T5M", "kind": "good", "name": "ידית לדלת מייבש", "head": "כל ההמלצות פעילות", "why": "ב-D חצי מהעשירייה הייתה חלפים לא פעילים. ב-F כל העשרה פעילים, כולם עם אותו מספר חלק, וממוצע הביקורות הבעייתיות ירד מ-7.6% ל-4.2%.", "im": "41ghzNVh5UL", "sp": ["B07BVB3T5M", "B075M2FJYJ", "B07TD2JKSF", "B075K14TSZ", "B076HQMF9X", "B095X6K111", "B08VRXDYZ4", "B07T6GTB4W", "B0772SXZSK", "B083K3N9TL", "B07HLHC2PG", "B077XWSM7L", "B07K91CR9Z", "B07GL1MMQ5", "B08R3HGG3J", "B07GKJBVJL", "B0B3M7WHBX", "B08DXTYW58", "B08B4PF882", "B07FST2FMZ", "B07KJPWCZJ"]}, {"id": "B0C33KRL4C", "kind": "good", "name": "מסנן מים למקרר", "head": "אותו מסנן ממותגים אחרים", "why": "ל-UKF8001 יש הרבה תחליפים של יצרנים שונים. מספר החלק מחבר ביניהם גם כשהכותרות שונות. ב-D שלושת המקומות הראשונים היו לא פעילים, וב-F כולם הוחלפו.", "im": "41N9kk6n8bL", "sp": ["B0C33KRL4C", "B07FSHMP5J", "B07BF65PC3", "B01LYVBS92", "B01N5G3XXQ", "B01N2P9LBK", "B0BTQL2CSV", "B08JQN4PD9", "B0B783DBFD", "B0C7TRJCL4", "B088W7N4CZ", "B00W1W2DFA", "B088W454TD", "B088WS4KTD", "B079SNL9H6", "B0CC24FY8S", "B089N9Z663", "B01G4T47UY", "B0C2TP3D7X", "B01G4T47S6"]}, {"id": "B0811C6NDZ", "kind": "good", "name": "גוף חימום למייבש Samsung", "head": "התאמה מלאה, פחות תלונות", "why": "כל העשרה מתאימים ל-DC47-00019A או לחלקי הערכה שלו. ארבעה חלפים ירדו מהעשירייה, שלושה מהם לא פעילים, והממוצע ירד מ-11.2% ל-8.1%.", "im": "51dPHgm2l2L", "sp": ["B0811C6NDZ", "B083DLNHX9", "B07YCBLZPJ", "B07YHMTFWJ", "B07BTZFTLN", "B081V8N437", "B0BJ6NM969", "B07QJWX98P", "B094VTHWLT", "B07QK91NJ4", "B08P2J3PZZ", "B08LQTKS2F", "B08DXQW4NK", "B095BWGLHY", "B0B9H9S6R5", "B085Q3MQRK", "B07KDZQ5CC", "B07NY5F3FH", "B07Q863PSW", "B07WC1XNZP", "B078N1D85W"]}, {"id": "B07W6ZT54Z", "kind": "good", "name": "רצועת תוף למייבש", "head": "ארבעה לא פעילים הוחלפו", "why": "הרצועה 341241 נמכרת בעשרות כותרות. כל עשר ההמלצות חולקות איתה מספר חלק, וארבעת החלפים הלא פעילים של D פינו מקום לחלפים פעילים.", "im": "41MwuCOERfL", "sp": ["B07W6ZT54Z", "B0B8XJ33T4", "B07TF8DNYT", "B09Y1JC37X", "B087N1L377", "B0896Y3DYW", "B0C4SPLL78", "B082V5JC94", "B07H21MHPQ", "B07MD1JQD5", "B07ZD3NQ31", "B07MCWYT2F", "B00OZO4ZEE", "B07M8P6NTS", "B07K8ZN8Z8", "B08CY48GYK", "B0B5QMV25C", "B00IXUX6RI", "B09CTHQGN9", "B07Q1D2SP4", "B07SS2JHD2"]}, {"id": "B07S86R1S4", "kind": "good", "name": "שיני בוחש למכונת כביסה", "head": "עובד גם עם ביקורת אחת", "why": "למוצר יש ביקורת אחת בלבד, אז אי אפשר ללמוד עליו מהתנהגות של קונים. מספר החלק AP3119063, שמופיע בכולם, מספיק כדי למצוא עשרה חלפים מאותו סוג. אין כמעט ביקורות גם עליהם, ולכן ציון האמינות שלהם קרוב לממוצע הקטגוריה.", "im": "41TzHIvbafL", "sp": ["B07S86R1S4", "B07S7925W7", "B07SCKP9BW", "B07SDLYLCK", "B07S86YL7M", "B07SBCP7MR", "B07S77PLBB", "B07S87RFRB", "B07SBFP8SG", "B07S981C38", "B07SCHZGSC", "B07SDM2ZTW", "B07SDMFP63", "B00M9IB5MI", "B00JCY3WQO", "B087JJFDJ5", "B00IVO7W6C", "B09ZPX22G8", "B00IVO8GAI", "B09BB4X4BN"]}, {"id": "B081K4Q6KQ", "kind": "good", "name": "מגנט נקי/מלוכלך למדיח", "head": "מצליח בלי מספר חלק", "why": "אין כאן מספר חלק, ולכן הציון מגיע מהמילים ומהמשמעות. כל ההמלצות הראשונות הן מגנטים מאותו סוג, אף שהמוכרים שייכו אותם לקטגוריות שונות.", "im": "41HPhKRyjkL", "sp": ["B081K4Q6KQ", "B078MHKQW1", "B09W5FF2ZC", "B0787P4J41", "B09KTS5CGW", "B0BCVN2QG5", "B07JJS6R73", "B094J3MTWZ", "B08LX1BTZH", "B085R91V61", "B0BBYGZMTT", "B09MLQZLGB", "B09331B9NG", "B07SL3HHDB", "B0BZ65RGZN", "B08RBNLG1Y", "B0714NKFK2", "B0C94VM8NS", "B07B4RDVMC", "B07K3ZMGJD"]}, {"id": "B09JBSSMXV", "kind": "weak", "name": "מסנן RPWFE עם שבב", "head": "מתעלם מ-\"NOT RPWFE\"", "why": "שש מעשר ההמלצות כתובות במפורש כלא מתאימות ל-RPWFE. ב-RPWFE אין ספרות, ולכן הקוד לא מזוהה כמספר חלק. ההתאמה מגיעה ממספרים אחרים שמופיעים אצל שניהם, כמו DWF-36, והמילה NOT לא מורידה את הציון. זו טעות מסוכנת, כי הרשימה נראית מושלמת.", "im": "21b+y7E5WDL", "sp": ["B09JBSSMXV", "B09Q8LC6KQ", "B09L4PT2R8", "B01GADB068", "B07H3HVDHF", "B075D645W6", "B01CC7SBC2", "B079SPSK9V", "B0798L45V3", "B0798J688J", "B08CZMX4TH", "B0753H5ZBJ", "B0BTQJB2BT", "B073RQK9TD", "B07HMZSCLM", "B0CBYXDY2F", "B01CC7SBE0", "B01IAFPFCO", "B08JZFYTZN"]}, {"id": "B0072GE8SU", "kind": "weak", "name": "מתג דלת למייבש, Supco", "head": "נמשך למותג במקום לחלק", "why": "שבעה מוצרים בקטלוג חולקים מספר חלק עם המתג, ורק אחד מהם נכנס לעשירייה, במקום השישי. לפניו יש חלקים אחרים של Supco: גוף חימום, רצועה ותפס. Supco כותבת את כל הכותרות באותה תבנית, והתבנית גוברת על סוג החלק.", "im": "31cGuywnsHL", "sp": ["B0072GE8SU", "B00W4YIU48", "B00IYVHNM0", "B001UGS1B8", "B00VVJJ0FU", "B00W4YECEA", "B00W4YJI7G", "B00067AVGK", "B002RSFBIO", "B08KVRQ23C", "B00Y1RVTY4"]}, {"id": "B0027E8EXC", "kind": "weak", "name": "מכונת קרח EdgeStar", "head": "אין חלופה אמינה להציע", "why": "המוצרים מתאימים, אבל לשבעה מתוך עשרה יש לפחות 15% ביקורות בעייתיות. המודל רק מסדר מחדש 20 מועמדים. כשכולם בעייתיים הוא לא יכול לומר ללקוח שאין המלצה טובה.", "im": "41okVDHNBTL", "sp": ["B0027E8EXC", "B07JZY1T2X", "B07K1SQY3C", "B08TB6KRJL", "B07BN91KS6", "B08TB3YP83", "B08TB3G7WW", "B07CJ962MB", "B000FIZMDC", "B000QDU8JE", "B08MJ94FR9", "B08TB6SY9X", "B01HIM0ZP2", "B00INSGXF2", "B00834VGWG", "B09SZVSHFL", "B08MJVJ215", "B06WVHL7JC"]}, {"id": "B0C4M2QLYQ", "kind": "weak", "name": "גלגלת לתרגילי כתף", "head": "אותה מילה, מוצר אחר", "why": "זה מכשיר פיזיותרפיה שנכנס לקטלוג מכשירי החשמל. המילה pulley משכה גלגלות מתח למייבש, ובמקום התשיעי יש שרוול למד לחץ דם. אין בין ההמלצות אף מוצר דומה באמת, והמודל בכל זאת מחזיר עשר.", "im": "413635LEjtL", "sp": ["B0C4M2QLYQ", "B086BWRVXL", "B07CX53ZFF", "B074RBVLRL", "B07DQFHTVS", "B07GWC5FGD", "B07SB1PG8Y", "B089QSVV3L", "B08NV8TXPZ", "B07VBXH4Q1", "B07D6GR2DH", "B07PCKB1NF", "B07PTYC3NL", "B07M87YFJS", "B0C6LLK2TC", "B07CMVV15D", "B07V99TW6G", "B07F3MV8QH", "B07634TM9M", "B07V8CJGGY", "B00LW7U19A"]}, {"id": "B0BMV7X9YJ", "kind": "weak", "name": "מכונת קפה AeroPress", "head": "אביזרים במקום תחליפים", "why": "מי שמחפש תחליף למכונה מקבל בעיקר מסננים ופקקים עבורה. הם קשורים למוצר, אבל לא מחליפים אותו. המודל מודד דמיון ולא מבחין בין מוצר לאביזר שלו.", "im": "41chgaDcTGL", "sp": ["B0BMV7X9YJ", "B0155EDXI6", "B0B57GSDMD", "B0BLJ2195F", "B0BJZMPS6Q", "B0BXCRVZ52", "B07XL39SVR", "B01DH6WL64", "B01D9PB0KG", "B01M3UPBT8", "B09VZ3PF12", "B015WVJME6", "B01N3XXHH4", "B0B4ZDG2D4", "B09TSJJDHT", "B00PD81YP4", "B07D3J2PR5", "B09M6VWLVH", "B08Q7K36WS", "B07D3S7ZTP", "B09T98S1HG"]}, {"id": "B014J4BCP4", "kind": "weak", "name": "מגן מסך ל-Galaxy Note 9", "head": "דגם לא נכון בכל ההמלצות", "why": "אף אחת מההמלצות לא מציינת Note 9. הן מיועדות ל-S10, ‏S20, ‏Note 20 ודגמים אחרים. שם הדגם הוא מה שקובע התאמה, אבל בלי מספר חלק הוא רק עוד מילה בכותרת. זה גם מוצר שלא שייך לקטלוג.", "im": "510dlFWnR3L", "sp": ["B014J4BCP4", "B00RG0M6MM", "B0BDRLQG25", "B0BDRMSNX8", "B0BDRKFFTJ", "B0BDRMWB6R", "B0BDRP8BGP", "B00FROWY12", "B0BDRK22NC", "B0BDRLCZLY", "B0BDRJW6N4", "B016MMQOOA", "B00EYC3HVY", "B09FYTXD3X", "B078GX95G3", "B01GPHCG7Q", "B078XS83RF", "B01GPHAUI8", "B0BS9ZL1W9", "B01GV9QG60", "B00GS2ZXK6"]}, {"id": "B07VSZC3VX", "kind": "weak", "name": "מוצר שכותרתו Replacement", "head": "אין מידע, אין התאמה", "why": "הכותרת היא מילה אחת, ואין מספר חלק. המודל מצא מוצרים אחרים עם כותרת ריקה מתוכן, ושישה מהם לא פעילים. במקרה כזה עדיף לבקש מהלקוח מספר דגם.", "im": "414gi9veWNL", "sp": ["B07VSZC3VX", "B08SLY319R", "B07WN1VV1J", "B0BNGZKJDC", "B0B58H2Y89", "B09SG1XRKM", "B07YV37QLS", "B07DLWYVVL", "B0816KS5TC", "B089GN2Z2K", "B001DPVQD6", "B09SPH72JV"]}],TOTAL=17488523;
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const OFF=!!window.EMBED; // single-file build: the data sits inside the page
+const REMOTE=OFF||/\.github\.io$|^localhost$/.test(location.hostname); // Amazon images load here; elsewhere only the example sprites do
+const SHARD=5896,NONE=0x1FFFF,LAM=4;
+let I=[],M,hay=[],cur=-1,mode='F',ready=false,seq=0;
+const byId=new Map(),B64={},exById=new Map(EX.map(e=>[e.id,e]));
+
+/* data */
+const parse=t=>{I=t.split('\n').map(l=>{const a=l.split('\t');return{id:a[0],t:a[1],s:+a[2],c:+a[3],l:+a[4],p:a[5]===''?null:+a[5],r:a[6]===''?null:+a[6],n:+a[7],rp:a[8]/1e4,ra:a[9]/1e4,a:+a[10],im:a[11],pn:a[12]?a[12].split(' '):[]}});
+  hay=I.map(x=>(x.t+' '+x.pn.join(' ')+' '+x.id+' '+M.stores[x.s]).toLowerCase());I.forEach((x,i)=>byId.set(x.id,i))};
+async function text(name,prog){
+  if(OFF){const b=Uint8Array.from(atob(EMBED[name]),c=>c.charCodeAt(0));return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).text()}
+  const r=await fetch('data/'+name);if(!r.ok)throw Error(name+' '+r.status);
+  if(!prog)return r.text();
+  const rd=r.body.getReader(),ch=[];let k=0;for(;;){const{done,value}=await rd.read();if(done)break;ch.push(value);k+=value.length;prog(k)}return new Blob(ch).text()}
+async function cands(i){ // 7 bytes per candidate: index, score D, part-number score, word score
+  const a=Math.floor(i/SHARD);if(!B64[a])B64[a]=Uint8Array.from(atob(await text('recs-'+String(a).padStart(2,'0')+'.txt')),c=>c.charCodeAt(0));
+  const b=B64[a],o=(i%SHARD)*140,out=[],h=I[i].pn.length>0;
+  for(let k=0;k<20;k++){const p=o+k*7,j=(b[p]|b[p+1]<<8|b[p+2]<<16)&NONE;if(j===NONE)continue;
+    const d=(b[p+3]|b[p+4]<<8)/65535,J=b[p+5]/255,T=b[p+6]/255;out.push({j,d,J,T,E:h?(d-.5*J-.25*T)/.25:(d-.5*T)/.5,k})}
+  return out}
+const AV=[.3,.7,1];
+const rank=(c,lam,av)=>c.map(x=>{const rel=(1-I[x.j].rp)**lam,avl=av?AV[I[x.j].a]:1;return{...x,rel,avl,f:x.d*rel*avl}}).sort((a,b)=>b.f-a.f||a.k-b.k);
+
+/* formatting */
+const nf=new Intl.NumberFormat('he-IL'),pf=new Intl.NumberFormat('he-IL',{style:'percent',minimumFractionDigits:1,maximumFractionDigits:1}),mf=new Intl.NumberFormat('he-IL',{style:'currency',currency:'USD'});
+const pct=v=>`<bdi>${pf.format(v)}</bdi>`,money=x=>x.p==null?'<span class="mut">אין מחיר</span>':`<bdi>${mf.format(x.p)}</bdi>`;
+const use=n=>`<svg aria-hidden="true"><use href="#i-${n}"/></svg>`;
+const AVN=['הופסק ייצור','לא פעיל','פעיל'];
+const url=im=>{const[k,e]=im.split('~');return'https://m.media-amazon.com/images/I/'+k+'._AC_SL240_.'+({g:'gif',p:'png'}[e]||'jpg')};
+const SP={};EX.forEach(e=>(e.sp||[]).forEach((id,k)=>SP[id]??=[e.id,k,e.sp.length]));
+const CN={'Parts & Accessories':'חלף','Refrigerators, Freezers & Ice Makers':'קירור','Coffee & Espresso Machine Parts & Accessories':'קפה','Ranges, Ovens & Cooktops':'בישול','Laundry Appliances':'כביסה','Dishwashers':'מדיח','Commercial Food Preparation Equipment':'מטבח מקצועי'};
+function pic(x){
+  if(REMOTE&&x.im)return`<div class="im"><img loading="lazy" alt="" src="${esc(url(x.im))}"></div>`;
+  if(!REMOTE&&SP[x.id]){const[f,k,m]=SP[x.id];return`<div class="im"><i style="background-image:url(img/${f}.jpg);background-size:${m*100}% 100%;background-position:${m>1?k/(m-1)*100:0}% 0"></i></div>`}
+  return`<div class="im no">${M&&CN[M.cats[x.c]]||'מוצר'}</div>`}
+document.addEventListener('error',e=>{if(e.target.tagName==='IMG'){const p=e.target.parentNode;p.className='im no';p.textContent='אין תמונה'}},true);
+
+// keeps a Hebrew prefix and the Latin word or number after it on one line
+const he=s=>esc(s).replace(/[א-ת]-(?:&#34;[A-Z ]+&#34;|[\w.%]+)/g,m=>`<span class="nw">${m}</span>`);
+
+/* explanations */
+const STOP=new Set('for with and the of to replacement compatible part parts by in a or fits pack oem new set kit'.split(' '));
+const words=t=>new Set((t.toLowerCase().match(/[a-z]{3,}/g)||[]).filter(w=>!STOP.has(w)));
+function why(q,x,r){
+  if(r.J>0){const s=q.pn.filter(p=>x.pn.includes(p)).slice(0,2);return'מספר חלק משותף'+(s.length?' <bdi>'+esc(s.join(', '))+'</bdi>':'')}
+  const a=words(q.t),s=[...words(x.t)].filter(w=>a.has(w)).slice(0,4);
+  return s.length>1?'מילים משותפות <bdi>'+esc(s.join(', '))+'</bdi>':'תיאור דומה במשמעות'}
+function verdict(q,top){
+  const m=top.length,same=top.filter(r=>r.J>0).length,e=exById.get(q.id);
+  if(e){const l=EX.filter(x=>x.kind===e.kind),n=l[(l.indexOf(e)+1)%l.length];
+    return`<h2>${he(e.head)}</h2><p>${he(e.why)}</p><p><a href="#${n.id}">לדוגמה הבאה, ${esc(n.name)}</a></p>`}
+  const leaf=q.l<0?null:top.filter(r=>I[r.j].l===q.l).length,mean=top.reduce((a,r)=>a+r.E,0)/m;
+  const f=same===m?`כל ${m} ההמלצות חולקות מספר חלק עם המוצר.`:same===1?`המלצה אחת מתוך ${m} חולקת מספר חלק עם המוצר.`:same?`${same} מתוך ${m} ההמלצות חולקות מספר חלק עם המוצר.`:'אין המלצה שחולקת מספר חלק עם המוצר.';
+  if(!same&&mean<.5&&(leaf==null||leaf<5))return`<h2 class="bad">כנראה אין כאן חלף מתאים</h2><p>${f} הדמיון בתיאור נמוך, ורוב ההמלצות מקטגוריה אחרת.</p>`;
+  return same>=5?`<h2>התאמה לפי מספר חלק</h2><p>${f}</p>`:`<h2>התאמה לפי התיאור</h2><p>${f} כדאי לבדוק התאמה לפני קנייה.</p>`}
+
+/* item view */
+function row(q,r,k,other,note){
+  const x=I[r.j],F=mode==='F',h=q.pn.length>0,n=v=>v.toFixed(2),cell=(l,v)=>`<div><dt>${l}</dt><dd>${v}</dd></div>`;
+  return`<details class="r" data-j="${r.j}"><summary class="g"><span class="rk">${k??''}</span>${pic(x)}
+    <div><div class="t en">${esc(x.t||x.id)}</div><div class="why">${note||why(q,x,r)}</div></div>
+    <div class="cs"><span class="num"><span class="sr lab">${F?'מקום במודל D\u200f: ':'מקום במודל F\u200f: '}</span>${other}</span>
+    <span class="num ${x.ra>=.15?'bad':''}">${pct(x.ra)}<span class="sr lab"> ביקורות בעייתיות</span></span>
+    <span class="${x.a<2?'bad':'ok'}">${AVN[x.a]}</span><span class="num">${money(x)}</span></div>${use('down')}</summary>
+    <div class="more"><dl>${h?cell('מספרי חלק, 50%',n(r.J)):''}${cell(`מילים, ${h?25:50}%`,n(r.T))}${cell(`משמעות, ${h?25:50}%`,n(r.E))}${F?cell('ציון התאמה',n(r.d))+cell('מכפיל אמינות',n(r.rel))+cell('מכפיל זמינות',n(r.avl)):''}<div class="res"><dt>ציון סופי</dt><dd>${n(F?r.f:r.d)}</dd></div>${x.r==null?'':cell('דירוג',`${x.r.toFixed(1)} מתוך 5`)}${cell('ביקורות',nf.format(x.n))}</dl>
+    <div class="acts"><a class="btn" href="#${x.id}">חיפוש חלפים למוצר הזה</a><a target="_blank" rel="noopener" href="https://www.amazon.com/dp/${x.id}">המוצר באמזון</a></div></div></details>`}
+async function show(i,move){
+  const my=++seq,c=await cands(i);if(my!==seq)return;
+  const q=I[i],lam=+$('lam').value,av=$('av').checked,D=rank(c,0,false),F=rank(c,lam,av),L=(mode==='F'?F:D).slice(0,10),O=(mode==='F'?D:F);
+  const pos=new Map(O.map((r,k)=>[r.j,k+1])),was=new Map(move?[...document.querySelectorAll('.r')].map(e=>[e.dataset.j,e.getBoundingClientRect().top]):[]);
+  if(cur!==i){$('sum').innerHTML=pic(q)+`<div><h1 class="en">${esc(q.t||q.id)}</h1><dl class="facts"><div><dt>מחיר</dt><dd>${money(q)}</dd></div><div><dt>ביקורות בעייתיות</dt><dd>${pct(q.ra)}</dd></div>${q.pn.length?`<div><dt>מספרי חלק</dt><dd><bdi>${esc(q.pn.slice(0,4).join(', '))}</bdi>${q.pn.length>4?` ועוד ${q.pn.length-4}`:''}</dd></div>`:''}</dl></div><div id="ver"></div>`;cur=i}
+  $('ver').innerHTML=F.length?verdict(q,F.slice(0,10)):'<h2>לא נמצאו חלפים למוצר הזה</h2><p>אין בקטלוג מוצר עם מספר חלק או תיאור דומה.</p>';
+  $('bar').hidden=$('hd').hidden=!L.length;
+  $('rt').textContent=L.length===10?'עשרת החלפים המומלצים':`${L.length} חלפים מומלצים`;
+  $('oth').textContent=mode==='F'?'מקום במודל D':'מקום במודל F';
+  $('lo').value=lam;$('rs').disabled=lam===LAM&&av;$('set').classList.toggle('off',mode!=='F');if(mode!=='F')$('set').open=false;
+  document.querySelectorAll('#mode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===mode));
+  $('recs').innerHTML=L.map((r,k)=>{const p=pos.get(r.j);return row(q,r,k+1,p>10&&mode==='D'?'<b>יוצא</b>':p)}).join('');
+  const inF=new Set(F.slice(0,10).map(r=>r.j)),out=mode==='F'?D.slice(0,10).filter(r=>!inF.has(r.j)):[],fx=new Map(F.map(r=>[r.j,r]));
+  $('gone').innerHTML=out.length?`<h3>יצאו מהעשירייה של מודל D</h3>`+out.map(r=>{const x=I[r.j],w=[];if(lam&&x.rp>=.06)w.push('ביקורות בעייתיות');if(x.a<2&&av)w.push('זמינות');return row(q,fx.get(r.j),null,pos.get(r.j),w.length?'ירד בגלל '+w.join(' ו'):'חלפים אחרים עקפו אותו')}).join(''):'';
+  if(was.size&&!matchMedia('(prefers-reduced-motion:reduce)').matches)document.querySelectorAll('.r').forEach(e=>{const a=was.get(e.dataset.j),b=e.getBoundingClientRect().top;
+    if(a==null)e.animate([{opacity:0},{opacity:1}],400);else if(a!==b)e.animate([{transform:`translateY(${a-b}px)`},{transform:'none'}],{duration:450,easing:'cubic-bezier(.2,.7,.2,1)'})})}
+
+/* routing: #home, #about, #<item>, and #<item>-d / -l8 / -all for the chosen model and tuning */
+const itemHash=()=>I[cur].id+(mode==='D'?'-d':'')+(+$('lam').value!==LAM?'-l'+$('lam').value:'')+($('av').checked?'':'-all');
+function route(){
+  const[id,...o]=decodeURIComponent(location.hash.slice(1)).split('-'),v=id==='about'?'about':!id||id==='home'||(ready&&!byId.has(id))?'home':ready?'item':'wait';
+  for(const k of['home','about','item','wait'])$('v-'+k).hidden=k!==v;
+  $('hero').hidden=v!=='home';document.body.classList.toggle('home',v==='home');
+  $(v==='home'?'slot0':'slot').append($('find'));close();
+  if(v!=='item')seq++;
+  else{mode=o.includes('d')?'D':'F';const l=o.find(x=>/^l\d+$/.test(x));$('lam').value=l?l.slice(1):LAM;$('av').checked=!o.includes('all');$('q').value='';$('q').dir='rtl';show(byId.get(id))}
+  scrollTo(0,0)}
+addEventListener('hashchange',route);
+const go=i=>{const h='#'+I[i].id;close();$('q').blur();if(location.hash===h)route();else location.hash=h};
+const tune=()=>{history.replaceState(null,'','#'+itemHash());show(cur,true)};
+$('mode').onclick=e=>{const m=e.target.dataset.m;if(m&&m!==mode){mode=m;tune()}};
+$('lam').oninput=$('av').onchange=tune;
+$('rs').onclick=()=>{$('lam').value=LAM;$('av').checked=true;tune()};
+$('rnd').onclick=()=>{let i;do i=Math.floor(Math.random()*I.length);while(I[i].n<20);go(i)};
+
+/* search */
+const HE={'מסנן':'filter','מסננת':'filter','פילטר':'filter','מים':'water','מקרר':'refrigerator','מקפיא':'freezer','מדיח':'dishwasher','מייבש':'dryer','כביסה':'washer','מכונת':'','תנור':'oven','כיריים':'stove','קפה':'coffee','קרח':'ice','מתג':'switch','דלת':'door','ידית':'handle','משאבה':'pump','משאבת':'pump','רצועה':'belt','רצועת':'belt','גלגל':'roller','גלגלים':'wheel','גוף':'','חימום':'heating','אטם':'gasket','גומי':'gasket','מגירה':'drawer','מדף':'shelf','סל':'basket','כפתור':'knob','נתיך':'fuse','תרמוסטט':'thermostat','שסתום':'valve','מנוע':'motor','מיקרוגל':'microwave','נורה':'bulb','מאוורר':'fan','מבער':'burner','צינור':'hose','לוח':'board','בקרה':'control','חיישן':'sensor','קולט':'hood','אדים':'hood'};
+function search(s){
+  const w=s.toLowerCase().trim().split(/\s+/).map(x=>{const y=x.replace(/^[הלב](?=[א-ת]{3})/,'');return x in HE?HE[x]:y in HE?HE[y]:x}).filter(Boolean),r=[];if(!w.length)return null;
+  for(let i=0;i<hay.length;i++)if(w.every(x=>hay[i].includes(x))){const x=I[i],t=x.t.toLowerCase();let v=Math.log1p(x.n);for(const y of w){if(x.pn.includes(y.toUpperCase())||x.id.toLowerCase()===y)v+=12;if(t.includes(y))v+=2}r.push([v,i])}
+  return r.sort((a,b)=>b[0]-a[0]).map(x=>x[1])}
+let hits=[],shown=0,sel=-1,tm;
+function close(){$('sug').hidden=true;$('q').setAttribute('aria-expanded',false);$('q').removeAttribute('aria-activedescendant')}
+const options=(a,b)=>hits.slice(a,b).map((i,k)=>{const x=I[i];return`<div role="option" id="o${a+k}" aria-selected="false" data-i="${i}">${pic(x)}<span class="en">${esc(x.t)}</span><small class="mut">${nf.format(x.n)} ביקורות</small></div>`}).join('');
+function grow(){const m=$('sug').querySelector('.btn');m?.remove();$('sug').insertAdjacentHTML('beforeend',options(shown,shown+20));shown=Math.min(hits.length,shown+20);if(shown<hits.length)$('sug').insertAdjacentHTML('beforeend','<button class="btn" type="button" style="margin:8px 14px">הצגת תוצאות נוספות</button>')}
+function suggest(){const r=search($('q').value);sel=-1;shown=0;hits=r||[];if(!r)return close();
+  $('sug').innerHTML=r.length?'':'<p>לא נמצא מוצר כזה. אפשר לנסות מספר חלק בלבד, או מילה אחת באנגלית.</p>';if(r.length)grow();
+  $('sug').scrollTop=0;$('sug').hidden=false;$('q').setAttribute('aria-expanded',true)}
+$('q').oninput=()=>{$('q').dir=$('q').value?'auto':'rtl';clearTimeout(tm);tm=setTimeout(suggest,120)};
+$('q').onfocus=()=>{if($('q').value)suggest()};
+$('q').onkeydown=e=>{
+  if(e.key==='Escape')return close();
+  if(e.key==='Enter'){clearTimeout(tm);if(sel<0)suggest();const i=hits[Math.max(sel,0)];if(i!=null)go(i);return}
+  if((e.key==='ArrowDown'||e.key==='ArrowUp')&&shown){e.preventDefault();$('o'+sel)?.setAttribute('aria-selected',false);sel=(sel+(e.key==='ArrowDown'?1:-1)+shown)%shown;const o=$('o'+sel);o.setAttribute('aria-selected',true);$('q').setAttribute('aria-activedescendant',o.id);o.scrollIntoView({block:'nearest'})}};
+$('sug').onclick=e=>{const o=e.target.closest('[role=option]');if(o)go(+o.dataset.i);else if(e.target.closest('.btn')){e.stopPropagation();grow()}};
+document.addEventListener('click',e=>{if(!e.target.closest('.find'))close();if(!e.target.closest('.set'))$('set').open=false});
+
+/* start */
+for(const k of['good','weak'])$(k).innerHTML=EX.filter(e=>e.kind===k).map(e=>`<a href="#${e.id}">${pic(e)}<b>${he(e.name)}</b><span class="mut">${he(e.head)}</span></a>`).join('');
+route();
+(async()=>{try{
+  M=JSON.parse(await text('meta.json'));
+  parse(await text('items.txt',k=>{$('lt').textContent=$('q').placeholder=`טוען את הקטלוג, ${Math.min(100,Math.round(k/TOTAL*100))}%`}));
+  ready=true;$('q').disabled=$('rnd').disabled=false;$('q').placeholder='מספר חלק או שם, למשל W10350376';if($('v-home').hidden&&$('v-about').hidden)route()}
+  catch(e){$('lt').textContent=$('q').placeholder='הטעינה נכשלה. כדאי לרענן את העמוד.';console.error(e)}})();
+}
+</script>
+</body></html>
